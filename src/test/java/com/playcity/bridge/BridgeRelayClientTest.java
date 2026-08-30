@@ -53,6 +53,32 @@ class BridgeRelayClientTest {
     }
 
     @Test
+    void advertisesOnlyCapabilitiesAllowedByRelayPolicy() throws Exception {
+        RecordingTransport transport = new RecordingTransport(Mode.PAIRING);
+        FakeRuntime runtime = new FakeRuntime(Set.of(
+            "minecraft.player_status",
+            "minecraft.teleport_player",
+            "minecraft.notice_sync"
+        ));
+        BridgeRelayClient client = client(
+            transport,
+            runtime,
+            Set.of("minecraft.player_status", "minecraft.notice_*")
+        );
+
+        client.start();
+        try {
+            assertTrue(await(() -> client.status().state() == BridgeRelayClient.State.PAIRING));
+            JsonObject enroll = JsonParser.parseString(transport.requests.get(0).body()).getAsJsonObject();
+            assertEquals(2, enroll.getAsJsonArray("capabilities").size());
+            assertEquals("minecraft.notice_sync", enroll.getAsJsonArray("capabilities").get(0).getAsString());
+            assertEquals("minecraft.player_status", enroll.getAsJsonArray("capabilities").get(1).getAsString());
+        } finally {
+            client.stop();
+        }
+    }
+
+    @Test
     void executesTypedLeaseAndPostsCorrelatedResult() throws Exception {
         RecordingTransport transport = new RecordingTransport(Mode.ACTION);
         FakeRuntime runtime = new FakeRuntime();
@@ -117,6 +143,14 @@ class BridgeRelayClientTest {
     }
 
     private BridgeRelayClient client(RecordingTransport transport, FakeRuntime runtime) throws IOException {
+        return client(transport, runtime, Set.of("*"));
+    }
+
+    private BridgeRelayClient client(
+        RecordingTransport transport,
+        FakeRuntime runtime,
+        Set<String> allowedActions
+    ) throws IOException {
         BridgeRelayConfig config = new BridgeRelayConfig(
             true,
             URI.create("https://block.example/api/bridge-agent/v1"),
@@ -128,7 +162,7 @@ class BridgeRelayClientTest {
             250,
             1000,
             262_144,
-            Set.of("*"),
+            allowedActions,
             Set.of("minecraft.*"),
             16,
             8,
@@ -230,8 +264,17 @@ class BridgeRelayClientTest {
     }
 
     private static final class FakeRuntime implements BridgeRelayRuntime {
+        private final Set<String> actionCapabilities;
         private volatile BridgeActionRequest executed;
         private volatile Consumer<BridgeEvent> eventConsumer;
+
+        private FakeRuntime() {
+            this(Set.of("minecraft.teleport_player"));
+        }
+
+        private FakeRuntime(Set<String> actionCapabilities) {
+            this.actionCapabilities = Set.copyOf(actionCapabilities);
+        }
 
         @Override
         public String bridgeVersion() {
@@ -245,7 +288,7 @@ class BridgeRelayClientTest {
 
         @Override
         public Set<String> capabilities() {
-            return Set.of("minecraft.teleport_player");
+            return actionCapabilities;
         }
 
         @Override

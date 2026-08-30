@@ -12,7 +12,7 @@ Bridge sends JSON with:
 - `agentId`: locally generated UUID
 - `bridgeVersion`
 - `serverVersion`
-- `capabilities`: registered action names
+- `capabilities`: registered action names permitted by the local `relay.allowedActions` policy
 - `eventCapabilities`: registered event names permitted by `relay.allowedEvents`
 
 Requests use `Authorization: Bearer <agent-credential>` and `X-Bridge-Agent-Id`. The credential is generated and stored in the Bridge data directory; it must never be logged or shown as a pairing code.

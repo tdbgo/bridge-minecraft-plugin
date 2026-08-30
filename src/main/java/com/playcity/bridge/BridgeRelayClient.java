@@ -377,7 +377,10 @@ public final class BridgeRelayClient {
         body.addProperty("bridgeVersion", runtime.bridgeVersion());
         body.addProperty("serverVersion", runtime.serverVersion());
         JsonArray capabilities = new JsonArray();
-        runtime.capabilities().stream().sorted().forEach(capabilities::add);
+        runtime.capabilities().stream()
+            .filter(action -> BridgeScopeRules.matches(config.allowedActions(), action))
+            .sorted()
+            .forEach(capabilities::add);
         body.add("capabilities", capabilities);
         JsonArray eventCapabilities = new JsonArray();
         runtime.eventCapabilities().stream()

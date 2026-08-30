@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Limited outbound relay capability advertisement to actions allowed by the local `relay.allowedActions` policy, preventing health and discovery endpoints from presenting forbidden actions as executable.
+
 ## 0.5.0-rc.2 - 2026-08-15
 
 - Fixed a WebSocket lock-order deadlock when closing slow consumers after outbound event backpressure.
