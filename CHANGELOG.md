@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Limited outbound relay capability advertisement to actions allowed by the local `relay.allowedActions` policy, preventing health and discovery endpoints from presenting forbidden actions as executable.
+- Added the read-only `minecraft.player_locations` action for bounded online-player location snapshots without RCON or console commands.
 
 ## 0.5.0-rc.2 - 2026-08-15
 

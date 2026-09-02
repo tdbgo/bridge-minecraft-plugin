@@ -38,6 +38,7 @@ Folia는 지원하지 않으며, Bridge는 의도적으로 `folia-supported: tru
 | 작업 | 위험도 | 활성화 조건 |
 | --- | --- | --- |
 | `minecraft.player_status` | `READ_ONLY` | 클라이언트 허용 목록만 필요 |
+| `minecraft.player_locations` | `READ_ONLY` | 클라이언트 허용 목록만 필요, 최대 5,000명 반환 |
 | `minecraft.teleport_player` | `MUTATING` | `actions.teleportPlayer.enabled`, 기본값 `false` |
 | `minecraft.notice_sync` | `MUTATING` | `actions.notice.syncEnabled`, 기본값 `false`, 선택 플러그인 Notice 필요 |
 | `minecraft.notice_send` | `MUTATING` | `actions.notice.sendEnabled`, 기본값 `false`, 선택 플러그인 Notice 필요 |
@@ -94,6 +95,7 @@ http:
       tokenFile: "secrets/example-web.token"
       allowedActions:
         - "minecraft.player_status"
+        - "minecraft.player_locations"
         - "minecraft.teleport_player"
       allowedEvents:
         - "minecraft.player_joined"

@@ -22,7 +22,7 @@ http:
   # clients:
   #   - id: "maps-production"
   #     tokenFile: "secrets/maps-production.token"
-  #     allowedActions: ["minecraft.player_status", "minecraft.teleport_player"]
+  #     allowedActions: ["minecraft.player_status", "minecraft.player_locations", "minecraft.teleport_player"]
   #     allowedEvents: ["minecraft.player_joined", "minecraft.player_left"]
   #     requestsPerMinute: 120
   #     maxConcurrent: 4

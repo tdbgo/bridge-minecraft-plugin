@@ -127,6 +127,7 @@ val releaseBundle = tasks.register<Zip>("releaseBundle") {
             "JWT-AUTH.md",
             "LILO-INTEGRATION-STUDY.md",
             "OBSERVABILITY.md",
+            "PLAYER-LOCATIONS.md",
             "PLAYER-STATUS.md",
             "QUICKSTART.md",
             "RELAY-PROTOCOL.md",

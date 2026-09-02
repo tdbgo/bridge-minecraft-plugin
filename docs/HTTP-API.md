@@ -38,6 +38,8 @@ Executes one typed action. The JSON object must include:
 
 Bridge treats the entire object except `requestId` and `action` as the action payload for idempotency. Reusing an ID with different content returns `409 idempotency_conflict`.
 
+Built-in read contracts are documented in [PLAYER-STATUS.md](PLAYER-STATUS.md) and [PLAYER-LOCATIONS.md](PLAYER-LOCATIONS.md).
+
 Successful response:
 
 ```json

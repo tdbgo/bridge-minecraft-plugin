@@ -56,6 +56,7 @@ class BridgeRelayClientTest {
     void advertisesOnlyCapabilitiesAllowedByRelayPolicy() throws Exception {
         RecordingTransport transport = new RecordingTransport(Mode.PAIRING);
         FakeRuntime runtime = new FakeRuntime(Set.of(
+            "minecraft.player_locations",
             "minecraft.player_status",
             "minecraft.teleport_player",
             "minecraft.notice_sync"
@@ -63,16 +64,17 @@ class BridgeRelayClientTest {
         BridgeRelayClient client = client(
             transport,
             runtime,
-            Set.of("minecraft.player_status", "minecraft.notice_*")
+            Set.of("minecraft.player_locations", "minecraft.player_status", "minecraft.notice_*")
         );
 
         client.start();
         try {
             assertTrue(await(() -> client.status().state() == BridgeRelayClient.State.PAIRING));
             JsonObject enroll = JsonParser.parseString(transport.requests.get(0).body()).getAsJsonObject();
-            assertEquals(2, enroll.getAsJsonArray("capabilities").size());
+            assertEquals(3, enroll.getAsJsonArray("capabilities").size());
             assertEquals("minecraft.notice_sync", enroll.getAsJsonArray("capabilities").get(0).getAsString());
-            assertEquals("minecraft.player_status", enroll.getAsJsonArray("capabilities").get(1).getAsString());
+            assertEquals("minecraft.player_locations", enroll.getAsJsonArray("capabilities").get(1).getAsString());
+            assertEquals("minecraft.player_status", enroll.getAsJsonArray("capabilities").get(2).getAsString());
         } finally {
             client.stop();
         }

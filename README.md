@@ -36,6 +36,7 @@ For a first installation, follow the [minimal static-token quick start](docs/QUI
 | Action | Risk | Configuration gate |
 | --- | --- | --- |
 | `minecraft.player_status` | `READ_ONLY` | client allowlist only |
+| `minecraft.player_locations` | `READ_ONLY` | client allowlist only; response capped at 5,000 players |
 | `minecraft.teleport_player` | `MUTATING` | `actions.teleportPlayer.enabled`, default `false` |
 | `minecraft.notice_sync` | `MUTATING` | `actions.notice.syncEnabled`, default `false`, needs the optional Notice plugin |
 | `minecraft.notice_send` | `MUTATING` | `actions.notice.sendEnabled`, default `false`, needs the optional Notice plugin |
@@ -92,6 +93,7 @@ http:
       tokenFile: "secrets/example-web.token"
       allowedActions:
         - "minecraft.player_status"
+        - "minecraft.player_locations"
         - "minecraft.teleport_player"
       allowedEvents:
         - "minecraft.player_joined"

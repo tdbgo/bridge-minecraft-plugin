@@ -61,6 +61,12 @@ public final class BridgePlugin extends JavaPlugin implements Listener {
             new PlayerStatusAction(new BukkitPlayerStatusResolver())
         );
         registerBuiltIn(
+            "minecraft.player_locations",
+            "Returns a bounded location snapshot for online players.",
+            BridgeActionRisk.READ_ONLY,
+            new PlayerLocationsAction(new BukkitPlayerLocationsResolver())
+        );
+        registerBuiltIn(
             "minecraft.teleport_player",
             "Teleports one online player to a validated Paper location.",
             BridgeActionRisk.MUTATING,
