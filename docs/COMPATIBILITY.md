@@ -23,4 +23,4 @@ HTTP actions, WebSocket events and outbound relay currently use protocol version
 
 ## Configuration compatibility
 
-The bundled configuration is version 7. Existing saved files remain valid because new WebSocket, JWT and relay-event settings have explicit defaults and are deny-by-default. Bridge does not overwrite an existing configuration during startup. Operators should compare new defaults during upgrades and explicitly grant any new action or event scope.
+The bundled configuration is version 8. Existing saved files remain valid because new settings have explicit defaults. Console execution remains disabled when its configuration is absent, and an empty command-prefix allowlist denies every command. Bridge does not overwrite an existing configuration during startup. Operators should compare new defaults during upgrades and explicitly grant any new action or event scope.

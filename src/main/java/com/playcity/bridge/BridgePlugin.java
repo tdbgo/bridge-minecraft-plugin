@@ -11,6 +11,7 @@ import java.io.IOException;
 import java.util.Map;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import org.bstats.bukkit.Metrics;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -21,6 +22,8 @@ import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public final class BridgePlugin extends JavaPlugin implements Listener {
+    private static final int BSTATS_PLUGIN_ID = 35849;
+    private Metrics bStats;
     private BridgeConfig bridgeConfig;
     private DefaultBridgeApi bridgeApi;
     private BridgeMetricsRegistry metricsRegistry;
@@ -72,6 +75,12 @@ public final class BridgePlugin extends JavaPlugin implements Listener {
             BridgeActionRisk.MUTATING,
             new TeleportPlayerAction()
         );
+        registerBuiltIn(
+            "minecraft.console_command",
+            "Dispatches one allowlisted console command and returns bounded immediate feedback.",
+            BridgeActionRisk.DESTRUCTIVE,
+            new ConsoleCommandAction(() -> bridgeConfig.consoleCommandPolicy(), new BukkitConsoleCommandDispatcher(getServer()))
+        );
         NoticePluginAdapter noticeAdapter = new NoticePluginAdapter(
             getLogger(),
             new BukkitNoticeTargetResolver()
@@ -104,6 +113,7 @@ public final class BridgePlugin extends JavaPlugin implements Listener {
         startWebSocketServer();
         startRelayClient(false);
         warnAboutTokens();
+        bStats = new Metrics(this, BSTATS_PLUGIN_ID);
         getServer().getConsoleSender().sendMessage(
             Component.text("Bridge enabled. ", NamedTextColor.GREEN)
                 .append(Component.text(
@@ -115,6 +125,10 @@ public final class BridgePlugin extends JavaPlugin implements Listener {
 
     @Override
     public void onDisable() {
+        if (bStats != null) {
+            bStats.shutdown();
+            bStats = null;
+        }
         stopWebSocketServer();
         stopRelayClient();
         stopHttpServer();

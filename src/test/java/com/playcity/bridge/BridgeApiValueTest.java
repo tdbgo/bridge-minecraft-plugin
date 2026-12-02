@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.playcity.bridge.api.BridgeActionDescriptor;
 import com.playcity.bridge.api.BridgeActionRequest;
+import com.playcity.bridge.api.BridgeActionResult;
 import com.playcity.bridge.api.BridgeActionRisk;
 import com.playcity.bridge.api.BridgeCaller;
 import com.playcity.bridge.api.BridgeEvent;
@@ -19,6 +20,17 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class BridgeApiValueTest {
+    @Test
+    void failureDiagnosticsAreImmutableAndPreservedInJson() {
+        List<String> output = new ArrayList<>(List.of("Unknown command"));
+        BridgeActionResult result = BridgeActionResult.failure(404, "console_command_not_found", "Not found", Map.of("output", output));
+        output.add("late");
+        assertEquals(List.of("Unknown command"), result.data().get("output"));
+        assertEquals("Unknown command", BridgeJson.resultToJson(result, "console.1").getAsJsonObject("data").getAsJsonArray("output").get(0).getAsString());
+        assertThrows(UnsupportedOperationException.class, () -> result.data().put("other", true));
+        assertThrows(IllegalArgumentException.class, () -> BridgeActionResult.failure(200, "bad", "Bad", Map.of()));
+    }
+
     @Test
     void requestPayloadIsDeeplyImmutableAndDetachedFromCallerData() {
         List<Object> coordinates = new ArrayList<>(List.of(1, 2, 3));

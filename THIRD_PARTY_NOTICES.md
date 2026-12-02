@@ -7,6 +7,7 @@ This inventory covers direct runtime, compile, test, and build dependencies decl
 | Gson | 2.14.0 | Runtime JSON implementation | Yes, shaded | Apache License 2.0 |
 | Nimbus JOSE + JWT | 10.9.1 | JWT signature and claims verification | Yes, shaded and relocated | Apache License 2.0 |
 | Java-WebSocket | 1.6.0 | Optional WebSocket event server | Yes, shaded and relocated | MIT |
+| bStats Bukkit and Base | 3.2.1 | Standard plugin usage statistics | Yes, shaded and relocated | MIT |
 | Paper API | 26.2.build.111-stable | Compile-only server API | No | GPL-3.0 overall; listed Paper contributions may be MIT |
 | JUnit Jupiter | 6.1.0 | Test only | No | Eclipse Public License 2.0 |
 | Shadow Gradle plugin | 9.6.1 | Build only | No | Apache License 2.0 |
@@ -14,6 +15,8 @@ This inventory covers direct runtime, compile, test, and build dependencies decl
 | Prometheus | Ubuntu package version selected at deployment | Optional external time-series collector | No | Apache License 2.0 |
 
 ## Sources
+
+- bStats: <https://github.com/Bastian/bStats-Metrics> (license included in `LICENSES/MIT-bStats.txt`)
 
 - Gson: <https://github.com/google/gson/tree/gson-parent-2.14.0>
 - Nimbus JOSE + JWT: <https://connect2id.com/products/nimbus-jose-jwt>

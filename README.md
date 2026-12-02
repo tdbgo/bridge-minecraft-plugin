@@ -6,17 +6,17 @@ Bridge is a Paper plugin that lets trusted web backends and other plugins invoke
 
 Each caller receives its own credential, action and event allowlists, rate limit and concurrency limit. Deployments with a central issuer can additionally verify short-lived signed JWT access tokens. Other Paper plugins register their own actions and events through the separately published `bridge-api` module.
 
-Bridge is not a public Internet API, a browser authentication system or a generic command executor. Product-level authorization stays in the calling backend.
+Bridge is not a public Internet API or a browser authentication system. Product-level authorization stays in the calling backend. An optional console-command action requires an explicit local prefix allowlist and a caller action grant.
 
 ## Why Bridge
 
-- **Actions, not console access.** Callers invoke registered action names with structured payloads. No arbitrary command action exists.
+- **Scoped actions.** Callers invoke registered action names with structured payloads. Optional console commands require a separate configuration gate and local command-prefix policy.
 - **One policy boundary.** Provider plugins add typed actions and events; Bridge keeps authentication, caller scopes, limits, idempotency and error handling.
 - **Least privilege.** One backend can hold read-only player status while another holds a single mutating action. JWT scopes are intersected with local allowlists and can never widen them.
 - **Retry-safe.** Caller-scoped request IDs coalesce concurrent retries and reject reuse with a different payload.
 - **Network-flexible.** Use loopback HTTP and WebSocket behind a reverse proxy or VPN, or the outbound relay when a host cannot accept inbound connections.
 - **Observable.** Optional status and Prometheus endpoints expose aggregate health only, with a credential separate from every action client.
-- **Secure by default.** A fresh installation binds loopback HTTP only and leaves WebSocket, JWT, relay, metrics and mutating actions disabled.
+- **Secure by default.** A fresh installation binds loopback HTTP only and leaves WebSocket, JWT, relay, Bridge HTTP metrics and mutating actions disabled.
 - **Backend- and server-neutral.** Any language that can send authenticated JSON over HTTP works, and the configuration names no required external service.
 
 These properties matter most when several independently deployed services and server plugins must cooperate without sharing one RCON credential.
@@ -31,6 +31,10 @@ Folia is not supported; Bridge intentionally does not declare `folia-supported: 
 
 For a first installation, follow the [minimal static-token quick start](docs/QUICKSTART.md). It configures only the read-only player-status action on loopback before introducing WebSocket, JWT or relay options.
 
+## Usage statistics
+
+Bridge uses the standard bStats charts for plugin adoption, online player counts and server environments. To opt out server-wide, set `enabled: false` in `plugins/bStats/config.yml` and restart the server. Bridge's `metrics.enabled` setting controls its own HTTP observability endpoints. [Public bStats dashboard](https://bstats.org/plugin/bukkit/Bridge%20by%20PLAYCITY%20BLOCK/35849)
+
 ## Built-in capabilities
 
 | Action | Risk | Configuration gate |
@@ -40,6 +44,7 @@ For a first installation, follow the [minimal static-token quick start](docs/QUI
 | `minecraft.teleport_player` | `MUTATING` | `actions.teleportPlayer.enabled`, default `false` |
 | `minecraft.notice_sync` | `MUTATING` | `actions.notice.syncEnabled`, default `false`, needs the optional Notice plugin |
 | `minecraft.notice_send` | `MUTATING` | `actions.notice.sendEnabled`, default `false`, needs the optional Notice plugin |
+| `minecraft.console_command` | `DESTRUCTIVE` | `actions.consoleCommand.enabled`, default `false`, plus nonempty `allowedPrefixes`; [contract](docs/CONSOLE-COMMAND.md) |
 
 | Event | Data |
 | --- | --- |
@@ -62,7 +67,7 @@ Outputs:
 The default development version is `0.5.0-SNAPSHOT`. Build a release candidate without editing source files:
 
 ```powershell
-.\gradlew.bat releaseBundle writeReleaseChecksums -PbridgeVersion=0.5.0-rc.2 --console=plain
+.\gradlew.bat releaseBundle writeReleaseChecksums -PbridgeVersion=0.5.0-rc.3 --console=plain
 ```
 
 Checksummed artifacts are staged under `build/release`. The stricter `assembleRelease` task additionally refuses snapshot versions, undated changelog entries and unresolved license metadata.
@@ -201,7 +206,7 @@ See [docs/DEVELOPER-API.md](docs/DEVELOPER-API.md) for naming, threading, lifecy
 2. Compare the new bundled defaults against your saved configuration and explicitly grant any new action or event scope you want.
 3. Replace the JAR and apply the change with a normal server restart.
 
-The bundled configuration is version 7. Existing version-6 files remain readable because new WebSocket, JWT and relay-event settings have explicit deny-by-default values. Bridge never overwrites an existing configuration during startup, so new keys appear only in the bundled defaults you compare against.
+The bundled configuration is version 8. Existing version-6 and version-7 files remain readable; new console-command settings default to disabled and deny all prefixes. Bridge never overwrites an existing configuration during startup, so new keys appear only in the bundled defaults you compare against.
 
 ## Limitations and RCON migration
 
@@ -209,7 +214,7 @@ Bridge narrows what a remote caller can do, but installing it does not remove RC
 
 Bridge deliberately does not provide:
 
-- a generic console or command-execution action;
+- an unrestricted console session or global console-log stream; the optional command action returns only bounded immediate sender feedback;
 - TLS termination — put a reverse proxy, VPN or service mesh in front for remote access;
 - browser authentication, login or account linking;
 - Folia support;
@@ -217,7 +222,7 @@ Bridge deliberately does not provide:
 
 ## Security model
 
-- No arbitrary command action exists.
+- Console execution is disabled by default and requires both a caller action grant and a local command-prefix allowlist.
 - Every HTTP client has a distinct credential and local action scope.
 - Event scopes are separate from action scopes; existing and legacy clients receive no event access automatically.
 - JWT scopes are intersected with the server's local allowlists and can never expand them.

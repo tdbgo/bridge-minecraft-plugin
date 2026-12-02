@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 0.5.0-rc.3 - 2026-12-02
+
+- Integrated the standard bStats Bukkit charts for Bridge by PLAYCITY BLOCK (project 35849) and documented the server-wide opt-out.
+- Clarified the HTTP metrics label in `/bridge status` and included the Korean installation guide in the release ZIP.
+
+- Added the opt-in `minecraft.console_command` action with local command-prefix allowlists, console-equivalent Paper dispatch and bounded immediate feedback over HTTP and outbound relay.
+- Added immutable failure diagnostic data to the provider API and preserved it when replaying relay journal results.
+- Advanced the bundled configuration to version 8; existing files keep console execution disabled until explicitly configured.
 - Limited outbound relay capability advertisement to actions allowed by the local `relay.allowedActions` policy, preventing health and discovery endpoints from presenting forbidden actions as executable.
 - Added the read-only `minecraft.player_locations` action for bounded online-player location snapshots without RCON or console commands.
 

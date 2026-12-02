@@ -1,4 +1,4 @@
-config-version: 7
+config-version: 8
 
 # First installation: create one token file and one scoped http.clients entry.
 # Leave events, JWT, relay, metrics and mutating actions disabled until the
@@ -120,6 +120,17 @@ metrics:
   includedWorlds: []
 
 actions:
+  consoleCommand:
+    # Console-equivalent permissions. Enable only for a trusted administrator backend.
+    enabled: false
+    # Literal prefixes with a space boundary; [] denies every command. No wildcards.
+    # Example: ["dynmap radiusrender"] also permits its following world/coordinate/radius arguments.
+    # Namespaced labels and aliases must be listed separately. Arguments retain their case and spacing.
+    allowedPrefixes: []
+    maxCommandLength: 1024
+    # Only feedback sent to the command sender before dispatch returns is captured.
+    maxOutputLines: 100
+    maxOutputChars: 16384
   teleportPlayer:
     enabled: false
     # Empty means all worlds after the action is enabled. Set this explicitly.

@@ -6,19 +6,19 @@ Bridge는 신뢰할 수 있는 웹 백엔드와 다른 플러그인이 RCON이�
 
 호출자마다 별도의 인증 정보, 작업·이벤트 허용 목록, 요청 빈도 제한, 동시 실행 제한을 부여합니다. 중앙 발급자를 운영하는 환경에서는 수명이 짧은 서명된 JWT 액세스 토큰을 추가로 검증할 수 있습니다. 다른 Paper 플러그인은 별도로 배포되는 `bridge-api` 모듈을 통해 자체 작업과 이벤트를 등록합니다.
 
-Bridge는 공개 인터넷 API도, 브라우저 인증 시스템도, 범용 명령 실행기도 아닙니다. 제품 수준의 권한 검사는 호출하는 백엔드에 남아 있어야 합니다.
+Bridge는 공개 인터넷 API나 브라우저 인증 시스템이 아닙니다. 제품 수준의 권한 검사는 호출하는 백엔드에 남아 있어야 합니다. 선택적인 콘솔 명령 실행 작업은 로컬 명령 접두사 허용 목록과 호출자 작업 권한을 모두 요구합니다.
 
 > 이 문서는 한국어 요약 안내서입니다. `docs/` 아래의 상세 문서는 모두 영어로 작성되어 있습니다.
 
 ## Bridge를 쓰는 이유
 
-- **콘솔 접근이 아닌 작업 단위 호출.** 호출자는 등록된 작업 이름과 구조화된 payload만 사용할 수 있으며, 임의 명령을 실행하는 작업은 존재하지 않습니다.
+- **권한이 지정된 작업 호출.** 호출자는 등록된 작업 이름과 구조화된 payload를 사용합니다. 선택적인 콘솔 명령 실행은 별도 활성화와 로컬 명령 접두사 정책을 요구합니다.
 - **하나의 정책 경계.** 제공자 플러그인은 타입이 정해진 작업과 이벤트를 추가하고, 인증·호출자 범위·제한·멱등성·오류 처리는 Bridge가 담당합니다.
 - **최소 권한.** 한 백엔드에는 읽기 전용 플레이어 상태만, 다른 백엔드에는 특정 변경 작업만 부여할 수 있습니다. JWT 범위는 서버의 로컬 허용 목록과 교집합으로 처리되며 결코 이를 넓힐 수 없습니다.
 - **재시도 안전성.** 호출자별로 분리된 요청 ID가 동시 재시도를 하나로 합치고, 내용이 다른 재사용은 거부합니다.
 - **유연한 네트워크 구성.** 리버스 프록시나 VPN 뒤에서 loopback HTTP·WebSocket을 사용하거나, 인바운드 연결을 받을 수 없는 호스트에서는 아웃바운드 relay를 사용합니다.
 - **관측 가능성.** 선택적인 상태·Prometheus endpoint는 집계 값만 노출하며, 모든 작업 클라이언트와 분리된 인증 정보를 사용합니다.
-- **안전한 기본값.** 새로 설치하면 loopback HTTP만 바인딩하고 WebSocket, JWT, relay, metrics, 변경 작업은 모두 비활성 상태입니다.
+- **안전한 기본값.** 새로 설치하면 loopback HTTP만 바인딩하고 WebSocket, JWT, relay, Bridge HTTP 지표, 변경 작업은 모두 비활성 상태입니다.
 - **백엔드·서버 중립성.** 인증된 JSON을 HTTP로 보낼 수 있는 언어면 무엇이든 사용할 수 있고, 기본 설정에는 필수 외부 서비스가 없습니다.
 
 여러 서비스와 서버 플러그인이 하나의 RCON 인증 정보를 공유하지 않고 협력해야 할 때 이러한 특성이 가장 유용합니다.
@@ -33,6 +33,10 @@ Folia는 지원하지 않으며, Bridge는 의도적으로 `folia-supported: tru
 
 처음 설치할 때는 [최소 구성 quick start](docs/QUICKSTART.md)를 따르십시오. WebSocket, JWT, relay를 도입하기 전에 loopback에서 읽기 전용 플레이어 상태 작업만 설정합니다.
 
+## 사용 통계
+
+Bridge는 bStats 기본 차트로 플러그인 사용 현황, 동시 접속자 수, 서버 환경을 집계합니다. 서버 전체에서 참여를 끄려면 `plugins/bStats/config.yml`의 `enabled`를 `false`로 설정하고 서버를 재시작하세요. Bridge의 `metrics.enabled` 설정은 자체 HTTP 관측 엔드포인트를 제어합니다. [bStats 공개 대시보드](https://bstats.org/plugin/bukkit/Bridge%20by%20PLAYCITY%20BLOCK/35849)
+
 ## 기본 제공 기능
 
 | 작업 | 위험도 | 활성화 조건 |
@@ -42,6 +46,7 @@ Folia는 지원하지 않으며, Bridge는 의도적으로 `folia-supported: tru
 | `minecraft.teleport_player` | `MUTATING` | `actions.teleportPlayer.enabled`, 기본값 `false` |
 | `minecraft.notice_sync` | `MUTATING` | `actions.notice.syncEnabled`, 기본값 `false`, 선택 플러그인 Notice 필요 |
 | `minecraft.notice_send` | `MUTATING` | `actions.notice.sendEnabled`, 기본값 `false`, 선택 플러그인 Notice 필요 |
+| `minecraft.console_command` | `DESTRUCTIVE` | `actions.consoleCommand.enabled`, 기본값 `false`, 비어 있지 않은 `allowedPrefixes` 필요, [상세 계약](docs/CONSOLE-COMMAND.md) |
 
 | 이벤트 | 데이터 |
 | --- | --- |
@@ -64,7 +69,7 @@ Folia는 지원하지 않으며, Bridge는 의도적으로 `folia-supported: tru
 개발용 기본 버전은 `0.5.0-SNAPSHOT`입니다. 소스를 수정하지 않고 릴리스 후보를 빌드할 수 있습니다.
 
 ```powershell
-.\gradlew.bat releaseBundle writeReleaseChecksums -PbridgeVersion=0.5.0-rc.2 --console=plain
+.\gradlew.bat releaseBundle writeReleaseChecksums -PbridgeVersion=0.5.0-rc.3 --console=plain
 ```
 
 체크섬이 기록된 산출물은 `build/release` 아래에 준비됩니다. 더 엄격한 `assembleRelease` 작업은 snapshot 버전, 날짜가 없는 변경 기록 항목, 정리되지 않은 라이선스 메타데이터를 거부합니다.
@@ -203,7 +208,7 @@ BridgeRegistration registration = bridge.registerAction(
 2. 새로 제공되는 기본 설정과 기존 설정을 비교하고, 추가하려는 작업·이벤트 범위를 명시적으로 부여합니다.
 3. JAR을 교체하고 일반적인 서버 재시작으로 적용합니다.
 
-기본 제공 설정은 버전 7입니다. 새로 추가된 WebSocket, JWT, relay 이벤트 설정에 명시적인 기본 거부 값이 있으므로 기존 버전 6 파일도 그대로 읽을 수 있습니다. Bridge는 시작할 때 기존 설정을 덮어쓰지 않으므로, 새 키는 비교 대상인 기본 설정에서만 확인할 수 있습니다.
+기본 제공 설정은 버전 8입니다. 기존 버전 6·7 파일도 그대로 읽으며, 콘솔 명령 실행 설정이 없으면 비활성화하고 모든 명령을 거부합니다. Bridge는 시작할 때 기존 설정을 덮어쓰지 않으므로, 새 키는 비교 대상인 기본 설정에서만 확인할 수 있습니다.
 
 ## 한계와 RCON 전환
 
@@ -211,7 +216,7 @@ Bridge는 원격 호출자가 할 수 있는 일의 범위를 좁히지만, 설�
 
 Bridge가 의도적으로 제공하지 않는 것은 다음과 같습니다.
 
-- 범용 콘솔 또는 명령 실행 작업
+- 제한 없는 콘솔 세션이나 전체 콘솔 로그 스트림. 선택적인 명령 실행 작업은 실행 중 명령 발신자에게 전달된 제한된 응답만 반환합니다
 - TLS 종단 처리 — 원격 접근에는 리버스 프록시, VPN, 서비스 메시를 앞에 두어야 합니다
 - 브라우저 인증, 로그인, 계정 연동
 - Folia 지원
@@ -219,7 +224,7 @@ Bridge가 의도적으로 제공하지 않는 것은 다음과 같습니다.
 
 ## 보안 모델
 
-- 임의 명령을 실행하는 작업은 존재하지 않습니다.
+- 콘솔 명령 실행은 기본 비활성화되며, 호출자 작업 권한과 로컬 명령 접두사 허용 목록을 모두 요구합니다.
 - 모든 HTTP 클라이언트는 서로 다른 인증 정보와 로컬 작업 범위를 가집니다.
 - 이벤트 범위는 작업 범위와 분리되어 있으며, 기존 클라이언트나 과거 호환 클라이언트에 이벤트 권한이 자동으로 부여되지 않습니다.
 - JWT 범위는 서버의 로컬 허용 목록과 교집합으로 처리되며 이를 넓힐 수 없습니다.

@@ -19,6 +19,7 @@ repositories {
 dependencies {
     compileOnly("io.papermc.paper:paper-api:26.2.build.111-stable")
     implementation(project(":bridge-api"))
+    implementation("org.bstats:bstats-bukkit:3.2.1")
     implementation("com.google.code.gson:gson:2.14.0") {
         exclude(group = "com.google.errorprone", module = "error_prone_annotations")
     }
@@ -51,6 +52,7 @@ tasks.processResources {
 
 tasks.shadowJar {
     archiveClassifier.set("")
+    relocate("org.bstats", "com.playcity.bridge.lib.bstats")
     relocate("org.java_websocket", "com.playcity.bridge.lib.websocket")
     relocate("com.nimbusds", "com.playcity.bridge.lib.nimbus")
     from("LICENSE.md") {
@@ -66,6 +68,9 @@ tasks.shadowJar {
         into("META-INF/LICENSES")
     }
     from("LICENSES/MIT-Java-WebSocket.txt") {
+        into("META-INF/LICENSES")
+    }
+    from("LICENSES/MIT-bStats.txt") {
         into("META-INF/LICENSES")
     }
 }
@@ -114,13 +119,14 @@ val releaseBundle = tasks.register<Zip>("releaseBundle") {
     from(layout.buildDirectory.dir("release-maven")) {
         into("maven")
     }
-    from("README.md", "CHANGELOG.md", "CONTRIBUTING.md", "SECURITY.md", "LICENSE.md", "NOTICE", "THIRD_PARTY_NOTICES.md")
+    from("README.md", "README.ko.md", "CHANGELOG.md", "CONTRIBUTING.md", "SECURITY.md", "LICENSE.md", "NOTICE", "THIRD_PARTY_NOTICES.md")
     from("LICENSES") {
         into("LICENSES")
     }
     from("docs") {
         include(
             "COMPATIBILITY.md",
+            "CONSOLE-COMMAND.md",
             "DEVELOPER-API.md",
             "FUTURE-AUTH-REALTIME.md",
             "HTTP-API.md",

@@ -53,10 +53,23 @@ public final class BridgeActionResult {
      * @return failure result
      */
     public static BridgeActionResult failure(int status, String code, String message) {
+        return failure(status, code, message, Map.of());
+    }
+
+    /**
+     * Creates a stable failure result with bounded, caller-safe diagnostic data.
+     *
+     * @param status HTTP-compatible status from 400 through 599
+     * @param code machine-readable failure code
+     * @param message caller-safe failure message
+     * @param data JSON-compatible diagnostic data
+     * @return failure result with deeply immutable diagnostic data
+     */
+    public static BridgeActionResult failure(int status, String code, String message, Map<String, ?> data) {
         if (status < 400 || status > 599) {
             throw new IllegalArgumentException("Failure status must be between 400 and 599.");
         }
-        return new BridgeActionResult(false, status, code, message, Map.of());
+        return new BridgeActionResult(false, status, code, message, data);
     }
 
     /**

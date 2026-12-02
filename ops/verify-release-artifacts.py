@@ -50,6 +50,7 @@ def inspect_plugin(path: pathlib.Path, expected_version: str) -> dict[str, objec
         if "com/playcity/bridge/BridgePlugin.class" not in names:
             errors.append("main class is missing")
         forbidden_prefixes = (
+            "org/bstats/",
             "org/java_websocket/",
             "com/nimbusds/",
             "com/google/errorprone/",
@@ -63,6 +64,7 @@ def inspect_plugin(path: pathlib.Path, expected_version: str) -> dict[str, objec
             if not any(name.startswith(prefix) for name in names):
                 errors.append(f"relocated runtime package is missing: {prefix}")
         for notice in (
+            "META-INF/LICENSES/MIT-bStats.txt",
             "META-INF/LICENSE.md",
             "META-INF/NOTICE",
             "META-INF/LICENSES/MIT-Java-WebSocket.txt",
@@ -71,6 +73,9 @@ def inspect_plugin(path: pathlib.Path, expected_version: str) -> dict[str, objec
         ):
             if notice not in names:
                 errors.append(f"notice is missing: {notice}")
+        for entry in ("bukkit/Metrics.class", "MetricsBase.class"):
+            if "com/playcity/bridge/lib/bstats/" + entry not in names:
+                errors.append(f"relocated bStats class is missing: {entry}")
     return {"path": str(path), "sha256": sha256(path), "errors": errors}
 
 

@@ -7,6 +7,7 @@ import com.playcity.bridge.api.BridgeActionResult;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Map;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -16,6 +17,21 @@ class BridgeRelayExecutionJournalTest {
 
     @TempDir
     Path tempDirectory;
+
+    @Test
+    void preservesConsoleFailureFeedbackAcrossRestart() throws IOException {
+        Path path = tempDirectory.resolve("console-executions.json");
+        long now = System.currentTimeMillis();
+        BridgeRelayExecutionJournal journal = BridgeRelayExecutionJournal.open(path, 300_000L, 128);
+        journal.claim("console.1", FINGERPRINT_A, now);
+        Map<String, Object> data = Map.of("dispatched", false, "output", List.of("Before failure"));
+        journal.complete("console.1", BridgeActionResult.failure(500, "console_command_failed", "Dispatch failed", data), now);
+        BridgeRelayExecutionJournal reopened = BridgeRelayExecutionJournal.open(path, 300_000L, 128);
+        BridgeRelayExecutionJournal.Claim replay = reopened.claim("console.1", FINGERPRINT_A, now + 1);
+        assertEquals(BridgeRelayExecutionJournal.ClaimState.REPLAY, replay.state());
+        assertEquals("console_command_failed", replay.result().code());
+        assertEquals(data, replay.result().data());
+    }
 
     @Test
     void preservesCompletedResultAcrossRestart() throws IOException {

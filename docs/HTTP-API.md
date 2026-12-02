@@ -40,6 +40,8 @@ Bridge treats the entire object except `requestId` and `action` as the action pa
 
 Built-in read contracts are documented in [PLAYER-STATUS.md](PLAYER-STATUS.md) and [PLAYER-LOCATIONS.md](PLAYER-LOCATIONS.md).
 
+The opt-in `minecraft.console_command` action executes a locally allowlisted server command with console-equivalent permissions and returns bounded immediate feedback. See [CONSOLE-COMMAND.md](CONSOLE-COMMAND.md) for configuration, request examples and the distinction between dispatch and background completion.
+
 Successful response:
 
 ```json

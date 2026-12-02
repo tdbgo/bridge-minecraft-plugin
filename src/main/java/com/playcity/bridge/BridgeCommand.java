@@ -107,7 +107,7 @@ public final class BridgeCommand implements CommandExecutor, TabCompleter {
             )));
         sender.sendMessage(Component.text("WebSocket events: ", NamedTextColor.GRAY)
             .append(Component.text(plugin.eventsStatusText(), NamedTextColor.WHITE)));
-        sender.sendMessage(Component.text("Metrics: ", NamedTextColor.GRAY)
+        sender.sendMessage(Component.text("Bridge HTTP metrics: ", NamedTextColor.GRAY)
             .append(Component.text(config.metricsEnabled() ? "enabled" : "disabled", NamedTextColor.WHITE)));
         if (config.metricsEnabled()) {
             sender.sendMessage(Component.text("Metrics token configured: ", NamedTextColor.GRAY)

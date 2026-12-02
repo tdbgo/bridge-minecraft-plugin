@@ -199,7 +199,7 @@ final class BridgeRelayExecutionJournal {
             return BridgeActionResult.success(BridgeJson.toMap(data));
         }
         if (!ok && httpStatus >= 400 && httpStatus <= 599 && !code.isBlank()) {
-            return BridgeActionResult.failure(httpStatus, code, message);
+            return BridgeActionResult.failure(httpStatus, code, message, BridgeJson.toMap(data));
         }
         throw new IOException("relay_journal_invalid");
     }

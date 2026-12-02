@@ -31,6 +31,14 @@ class BridgeHttpAccessControllerTest {
         );
         assertEquals(403, forbidden.status());
         assertEquals("action_forbidden", forbidden.code());
+
+        BridgeHttpAccessController.Authorization console = controller.authorize(
+            authentication.session(),
+            "minecraft.console_command",
+            1_002L
+        );
+        assertEquals(403, console.status());
+        assertEquals("action_forbidden", console.code());
     }
 
     @Test

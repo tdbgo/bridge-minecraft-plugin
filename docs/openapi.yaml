@@ -52,6 +52,14 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/ActionRequest"
+            examples:
+              consoleCommand:
+                summary: Dispatch an explicitly allowed console command
+                value:
+                  requestId: admin.console.render.1
+                  action: minecraft.console_command
+                  source: admin.console
+                  command: dynmap radiusrender world 0 0 100
       responses:
         "200":
           description: Action completed successfully
@@ -220,6 +228,53 @@ components:
           minLength: 1
           maxLength: 128
       additionalProperties: true
+      allOf:
+        - if:
+            properties:
+              action:
+                const: minecraft.console_command
+          then:
+            $ref: "#/components/schemas/ConsoleCommandRequest"
+    ConsoleCommandRequest:
+      type: object
+      required: [requestId, action, command]
+      additionalProperties: false
+      properties:
+        requestId:
+          type: string
+          minLength: 1
+          maxLength: 160
+          pattern: "^[A-Za-z0-9_.:-]+$"
+        action:
+          const: minecraft.console_command
+        source:
+          type: string
+          pattern: "^[A-Za-z0-9_.:-]{1,128}$"
+        command:
+          type: string
+          minLength: 1
+          maxLength: 4097
+          description: Single server command, optionally prefixed with /. The local maxCommandLength and allowedPrefixes policy further restricts it. See CONSOLE-COMMAND.md.
+    ConsoleCommandResultData:
+      type: object
+      required: [dispatched, output, outputTruncated, outputScope, completedAt]
+      properties:
+        dispatched:
+          type: boolean
+          description: Whether Paper found and dispatched the command; does not indicate provider or background-job success.
+        output:
+          type: array
+          maxItems: 256
+          items:
+            type: string
+          description: Bounded plain-text sender feedback captured during dispatch.
+        outputTruncated:
+          type: boolean
+        outputScope:
+          const: dispatch
+        completedAt:
+          type: string
+          format: date-time
     ActionResult:
       type: object
       required: [ok, status, code, message, data]

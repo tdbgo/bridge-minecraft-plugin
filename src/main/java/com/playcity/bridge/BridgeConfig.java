@@ -48,6 +48,7 @@ public final class BridgeConfig {
     private final boolean noticeSyncEnabled;
     private final boolean noticeSendEnabled;
     private final int noticeMaxMessageLength;
+    private final ConsoleCommandPolicy consoleCommandPolicy;
 
     private BridgeConfig(
         boolean httpEnabled,
@@ -83,7 +84,8 @@ public final class BridgeConfig {
         int teleportMaxAbsXz,
         boolean noticeSyncEnabled,
         boolean noticeSendEnabled,
-        int noticeMaxMessageLength
+        int noticeMaxMessageLength,
+        ConsoleCommandPolicy consoleCommandPolicy
     ) {
         this.httpEnabled = httpEnabled;
         this.httpHost = httpHost;
@@ -121,6 +123,7 @@ public final class BridgeConfig {
         this.noticeSyncEnabled = noticeSyncEnabled;
         this.noticeSendEnabled = noticeSendEnabled;
         this.noticeMaxMessageLength = noticeMaxMessageLength;
+        this.consoleCommandPolicy = consoleCommandPolicy;
     }
 
     public static BridgeConfig from(FileConfiguration config, Path dataDirectory) {
@@ -180,7 +183,8 @@ public final class BridgeConfig {
             clamp(config.getInt("actions.teleportPlayer.maxAbsXz", 30_000_000), 1, 30_000_000),
             config.getBoolean("actions.notice.syncEnabled", false),
             config.getBoolean("actions.notice.sendEnabled", false),
-            clamp(config.getInt("actions.notice.maxMessageLength", 4096), 1, 4096)
+            clamp(config.getInt("actions.notice.maxMessageLength", 4096), 1, 4096),
+            ConsoleCommandPolicy.from(config)
         );
     }
 
@@ -351,6 +355,10 @@ public final class BridgeConfig {
 
     public int noticeMaxMessageLength() {
         return noticeMaxMessageLength;
+    }
+
+    ConsoleCommandPolicy consoleCommandPolicy() {
+        return consoleCommandPolicy;
     }
 
     public boolean isTeleportWorldAllowed(String worldName) {

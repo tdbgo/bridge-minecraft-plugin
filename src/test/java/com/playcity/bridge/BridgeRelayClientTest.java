@@ -111,6 +111,34 @@ class BridgeRelayClientTest {
     }
 
     @Test
+    void returnsConsoleFeedbackAndReplaysDuplicateLeasesWithoutExecutingAgain() throws Exception {
+        RecordingTransport transport = new RecordingTransport(Mode.CONSOLE_ACTION);
+        FakeRuntime runtime = new FakeRuntime(Set.of("minecraft.console_command"));
+        BridgeRelayClient client = client(transport, runtime, Set.of("minecraft.console_command"));
+        client.start();
+        try {
+            assertTrue(transport.resultPosted.await(2, TimeUnit.SECONDS));
+            assertEquals(1, runtime.executionCount);
+            assertEquals("dynmap radiusrender world 0 0 100", runtime.executed.payload().get("command"));
+            assertEquals("minecraft.console_command", runtime.executed.actionName());
+            List<Request> results = transport.requests.stream()
+                .filter(request -> request.uri().getPath().endsWith("/result"))
+                .toList();
+            assertEquals(2, results.size());
+            for (Request posted : results) {
+                JsonObject envelope = JsonParser.parseString(posted.body()).getAsJsonObject();
+                assertEquals("console.1", envelope.get("requestId").getAsString());
+                assertEquals(500, envelope.get("httpStatus").getAsInt());
+                JsonObject result = envelope.getAsJsonObject("result");
+                assertEquals("console_command_failed", result.get("code").getAsString());
+                assertEquals("Before failure", result.getAsJsonObject("data").getAsJsonArray("output").get(0).getAsString());
+            }
+        } finally {
+            client.stop();
+        }
+    }
+
+    @Test
     void sendsScopedEventsThroughPollUntilTheReceiverAcknowledgesThem() throws Exception {
         RecordingTransport transport = new RecordingTransport(Mode.EVENT);
         FakeRuntime runtime = new FakeRuntime();
@@ -198,6 +226,7 @@ class BridgeRelayClientTest {
     private enum Mode {
         PAIRING,
         ACTION,
+        CONSOLE_ACTION,
         EVENT
     }
 
@@ -207,12 +236,13 @@ class BridgeRelayClientTest {
     private static final class RecordingTransport implements BridgeRelayHttpTransport {
         private final Mode mode;
         private final List<Request> requests = new CopyOnWriteArrayList<>();
-        private final CountDownLatch resultPosted = new CountDownLatch(1);
+        private final CountDownLatch resultPosted;
         private final CountDownLatch eventPosted = new CountDownLatch(1);
         private int polls;
 
         private RecordingTransport(Mode mode) {
             this.mode = mode;
+            this.resultPosted = new CountDownLatch(mode == Mode.CONSOLE_ACTION ? 2 : 1);
         }
 
         @Override
@@ -254,6 +284,11 @@ class BridgeRelayClientTest {
                         + "\"targetPlayer\":{\"uuid\":\"00000000-0000-0000-0000-000000000002\"},"
                         + "\"position\":{\"world\":\"world\",\"x\":1,\"y\":2,\"z\":3}}}}");
                 }
+                if (polls <= 2 && mode == Mode.CONSOLE_ACTION) {
+                    return new Response(200, "{\"action\":{\"leaseId\":\"console-lease-" + polls + "\",\"request\":{"
+                        + "\"requestId\":\"console.1\",\"action\":\"minecraft.console_command\","
+                        + "\"command\":\"dynmap radiusrender world 0 0 100\"}}}");
+                }
                 Thread.sleep(30_000L);
                 return new Response(200, "{\"action\":null}");
             }
@@ -268,6 +303,7 @@ class BridgeRelayClientTest {
     private static final class FakeRuntime implements BridgeRelayRuntime {
         private final Set<String> actionCapabilities;
         private volatile BridgeActionRequest executed;
+        private volatile int executionCount;
         private volatile Consumer<BridgeEvent> eventConsumer;
 
         private FakeRuntime() {
@@ -326,6 +362,12 @@ class BridgeRelayClientTest {
         @Override
         public CompletableFuture<BridgeActionResult> execute(BridgeActionRequest request) {
             executed = request;
+            executionCount++;
+            if (request.actionName().equals("minecraft.console_command")) {
+                return CompletableFuture.completedFuture(BridgeActionResult.failure(
+                    500, "console_command_failed", "Dispatch failed", Map.of("output", List.of("Before failure"))
+                ));
+            }
             return CompletableFuture.completedFuture(BridgeActionResult.success());
         }
     }
