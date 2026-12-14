@@ -25,7 +25,7 @@ Bridge는 공개 인터넷 API나 브라우저 인증 시스템이 아닙니다.
 
 ## 요구 사항
 
-- Paper 26.2
+- Paper 26.2, 26.3 또는 26.4 (26.4는 알파 빌드 67에서 검증)
 - Java 25
 - 백엔드가 마인크래프트 호스트 밖에 있을 경우 리버스 프록시 또는 사설 네트워크
 
@@ -69,10 +69,10 @@ Bridge는 bStats 기본 차트로 플러그인 사용 현황, 동시 접속자 �
 개발용 기본 버전은 `0.5.0-SNAPSHOT`입니다. 소스를 수정하지 않고 릴리스 후보를 빌드할 수 있습니다.
 
 ```powershell
-.\gradlew.bat releaseBundle writeReleaseChecksums -PbridgeVersion=0.5.0-rc.3 --console=plain
+.\gradlew.bat clean assembleRelease -PbridgeVersion=0.5.0-rc.4 --console=plain
 ```
 
-체크섬이 기록된 산출물은 `build/release` 아래에 준비됩니다. 더 엄격한 `assembleRelease` 작업은 snapshot 버전, 날짜가 없는 변경 기록 항목, 정리되지 않은 라이선스 메타데이터를 거부합니다.
+`assembleRelease`는 산출물과 체크섬을 `build/release`에 저장합니다. 스냅샷 버전이거나 변경 기록에 날짜가 없거나 라이선스 정보가 불완전하면 빌드를 중단합니다.
 
 제공자 플러그인을 개발하는 동안에는 `publishToMavenLocal`을 사용하십시오.
 

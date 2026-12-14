@@ -23,7 +23,7 @@ These properties matter most when several independently deployed services and se
 
 ## Requirements
 
-- Paper 26.2
+- Paper 26.2, 26.3 or 26.4 (26.4 was tested on alpha build 67)
 - Java 25
 - A reverse proxy or private network when the backend is not on the Minecraft host
 
@@ -67,10 +67,10 @@ Outputs:
 The default development version is `0.5.0-SNAPSHOT`. Build a release candidate without editing source files:
 
 ```powershell
-.\gradlew.bat releaseBundle writeReleaseChecksums -PbridgeVersion=0.5.0-rc.3 --console=plain
+.\gradlew.bat clean assembleRelease -PbridgeVersion=0.5.0-rc.4 --console=plain
 ```
 
-Checksummed artifacts are staged under `build/release`. The stricter `assembleRelease` task additionally refuses snapshot versions, undated changelog entries and unresolved license metadata.
+`assembleRelease` stages checksummed artifacts under `build/release` and rejects snapshot versions, undated changelog entries and unresolved license metadata.
 
 Use `publishToMavenLocal` while developing a provider plugin:
 

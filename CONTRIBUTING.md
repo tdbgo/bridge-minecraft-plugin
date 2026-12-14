@@ -1,6 +1,6 @@
 # Contributing
 
-Bridge targets Paper 26.2 and Java 25. Use the checked-in Gradle wrapper.
+Bridge builds against Paper 26.4 with Java 25 and supports Paper 26.2 through 26.4. Use the checked-in Gradle wrapper. Keep the Paper API pin in `gradle/libs.versions.toml` and check new server calls on the minimum supported Paper version.
 
 ```powershell
 .\gradlew.bat clean build --console=plain

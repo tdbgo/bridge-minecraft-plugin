@@ -2,9 +2,16 @@
 
 ## Runtime target
 
-Bridge 0.5 is compiled against `paper-api:26.2.build.111-stable` and targets Java 25 bytecode. The plugin descriptor declares Paper API version `26.2`.
+Bridge 0.5.0-rc.4 compiles against `paper-api:26.4.build.67-alpha` and targets Java 25 bytecode. The plugin descriptor keeps `api-version: "26.2"` as the minimum supported version so existing 26.2 and 26.3 servers can load the same JAR.
 
-- Paper 26.2 with Java 25 is the only intended runtime line.
+| Paper | Tested build | Paper channel |
+| --- | --- | --- |
+| 26.2 | 111 | Stable |
+| 26.3 | 273 | Stable |
+| 26.4 | 67 | Alpha |
+
+Paper 26.4 support is provisional while the tested server build is in alpha. Recheck compatibility before switching builds. Upgrading from rc.3 requires no changes to the Bridge configuration, provider API or wire protocol.
+
 - Spigot, Bukkit-only servers, Purpur variants and older Paper releases are not claimed compatible.
 - Folia is not supported because Bridge currently relies on Paper's primary-thread scheduler and does not declare `folia-supported: true`.
 - A reverse proxy or private network is required for remote HTTP/WSS because Bridge does not terminate TLS.

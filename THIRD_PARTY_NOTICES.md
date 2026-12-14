@@ -8,7 +8,7 @@ This inventory covers direct runtime, compile, test, and build dependencies decl
 | Nimbus JOSE + JWT | 10.9.1 | JWT signature and claims verification | Yes, shaded and relocated | Apache License 2.0 |
 | Java-WebSocket | 1.6.0 | Optional WebSocket event server | Yes, shaded and relocated | MIT |
 | bStats Bukkit and Base | 3.2.1 | Standard plugin usage statistics | Yes, shaded and relocated | MIT |
-| Paper API | 26.2.build.111-stable | Compile-only server API | No | GPL-3.0 overall; listed Paper contributions may be MIT |
+| Paper API | 26.4.build.67-alpha | Compile-only server API | No | GPL-3.0 overall; listed Paper contributions may be MIT |
 | JUnit Jupiter | 6.1.0 | Test only | No | Eclipse Public License 2.0 |
 | Shadow Gradle plugin | 9.6.1 | Build only | No | Apache License 2.0 |
 | Gradle Wrapper / Gradle | 9.6.1 | Build bootstrap/tooling | No plugin runtime code | Apache License 2.0 |

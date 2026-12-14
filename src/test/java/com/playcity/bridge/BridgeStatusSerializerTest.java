@@ -7,15 +7,22 @@ import com.google.gson.JsonObject;
 import java.time.Instant;
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class BridgeStatusSerializerTest {
-    @Test
-    void returnsAggregateStatusWithoutPlayerIdentities() {
+    @ParameterizedTest
+    @CsvSource({
+        "26.2-111-main@f570646, 26.2.build.111-stable",
+        "26.3-273-main@f9a9898, 26.3.build.273-stable",
+        "26.4-67-main@b22115c, 26.4.build.67-alpha"
+    })
+    void returnsRuntimeVersionsAndAggregateStatusWithoutPlayerIdentities(String serverVersion, String apiVersion) {
         BridgeMetricsSnapshot snapshot = new BridgeMetricsSnapshot(
             Instant.parse("2026-08-13T00:00:00Z"),
             1_700_000_000_000L,
-            "Paper 26.2",
-            "26.2-R0.1",
+            serverVersion,
+            apiVersion,
             20.0,
             19.9,
             19.8,
@@ -32,6 +39,8 @@ class BridgeStatusSerializerTest {
         assertEquals("ready", json.get("state").getAsString());
         assertEquals(0, json.getAsJsonArray("degradedReasons").size());
         assertEquals("Bridge", json.getAsJsonObject("plugin").get("name").getAsString());
+        assertEquals(serverVersion, json.getAsJsonObject("server").get("version").getAsString());
+        assertEquals(apiVersion, json.getAsJsonObject("server").get("apiVersion").getAsString());
         assertEquals(100L, json.getAsJsonObject("server").get("uptimeSeconds").getAsLong());
         assertEquals(12, json.getAsJsonArray("worlds").get(0).getAsJsonObject().get("loadedChunks").getAsInt());
         assertFalse(json.toString().contains("username"));

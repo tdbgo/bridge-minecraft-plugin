@@ -17,7 +17,7 @@ repositories {
 }
 
 dependencies {
-    compileOnly("io.papermc.paper:paper-api:26.2.build.111-stable")
+    compileOnly(libs.paper.api)
     implementation(project(":bridge-api"))
     implementation("org.bstats:bstats-bukkit:3.2.1")
     implementation("com.google.code.gson:gson:2.14.0") {
@@ -28,7 +28,7 @@ dependencies {
         exclude(group = "org.slf4j", module = "slf4j-api")
     }
 
-    testImplementation("io.papermc.paper:paper-api:26.2.build.111-stable")
+    testImplementation(libs.paper.api)
     testImplementation(platform("org.junit:junit-bom:6.1.0"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.5.0-rc.4 - 2026-12-14
+
+- Added Paper 26.4 support using build 67 (alpha) and Java 25. The plugin, provider API and tests now share a single Paper API dependency.
+- Kept the minimum Paper API at 26.2. Existing configuration files, provider interfaces and transport protocols remain unchanged.
+
 ## 0.5.0-rc.3 - 2026-12-02
 
 - Integrated the standard bStats Bukkit charts for Bridge by PLAYCITY BLOCK (project 35849) and documented the server-wide opt-out.

@@ -6,7 +6,7 @@ This path configures one backend for the read-only `minecraft.player_status` act
 
 Requirements:
 
-- Paper 26.2
+- Paper 26.2, 26.3 or 26.4 (see [tested builds](COMPATIBILITY.md#runtime-target) for the 26.4 alpha)
 - Java 25
 - the Bridge plugin JAR in the server's `plugins` directory
 

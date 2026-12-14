@@ -81,6 +81,6 @@ Missing-command and dispatch-exception results retain captured feedback in `data
 
 Reuse the same `requestId` for transport retries. Existing idempotency returns the original result without redispatch during the retention window; it is not a permanent execution history. An interrupted relay action can return `action_outcome_unknown`. Do not automatically submit a new request ID after an unknown outcome or timeout.
 
-API reference: [Paper Server command feedback](https://jd.papermc.io/paper/26.2/org/bukkit/Server.html#createCommandSender(java.util.function.Consumer)).
+API reference: [Paper Server command feedback](https://jd.papermc.io/paper/26.4/org/bukkit/Server.html#createCommandSender(java.util.function.Consumer)).
 
 Dynmap example syntax: [Dynmap commands](https://github.com/webbukkit/dynmap/wiki/Commands#rendering).

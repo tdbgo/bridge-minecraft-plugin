@@ -1,0 +1,2 @@
+[libraries]
+paper-api = { module = "io.papermc.paper:paper-api", version = "26.4.build.67-alpha" }
